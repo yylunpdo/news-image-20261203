@@ -17,7 +17,11 @@ import os
 import struct
 import zlib
 
-W, H = 1024, 1024
+# Entry canvas: the bounty requires a 1024x1024 PNG of at most 1 MiB.
+CANVAS_SIZE = 1024
+MAX_ENTRY_BYTES = 1_048_576
+
+W, H = CANVAS_SIZE, CANVAS_SIZE
 
 # ---------------------------------------------------------------- palette
 SKY_TOP = (232, 90, 20)
@@ -350,6 +354,10 @@ def main():
     os.makedirs(outdir, exist_ok=True)
     cv = draw()
     size = write_png(cv, os.path.join(outdir, "entry.png"))
+    # Fail hard if the entry ever drifts off the required format.
+    assert cv.w == CANVAS_SIZE and cv.h == CANVAS_SIZE, \
+        "entry must be 1024x1024"
+    assert size <= MAX_ENTRY_BYTES, "entry.png exceeds 1 MiB"
     print("wrote %s/entry.png (%d bytes)" % (outdir, size))
 
 
